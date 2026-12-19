@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Require phel-lang ^1.0.0-rc3. This also accepts 1.0.0 stable.
+- **Breaking**: require PHP 8.6 and phel-lang ^1.0.
 
 ## [0.4.0] - 2026-10-04
 

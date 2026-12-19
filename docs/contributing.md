@@ -12,7 +12,7 @@ composer test
 composer lint
 ```
 
-Requires PHP `>=8.5`. The test suite uses `sqlite::memory:` - no external DB needed.
+Requires PHP `>=8.6`. The test suite uses `sqlite::memory:` - no external DB needed.
 
 ## Editing Phel
 
