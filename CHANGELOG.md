@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-22
+
 ### Changed
 
 - **Breaking**: require PHP 8.6 and phel-lang ^1.0.
@@ -176,7 +178,8 @@ The three BC entries for this release are listed under **Breaking changes** abov
 
 - Minimum functionality.
 
-[Unreleased]: https://github.com/phel-lang/phel-pdo/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/phel-lang/phel-pdo/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/phel-lang/phel-pdo/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/phel-lang/phel-pdo/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/phel-lang/phel-pdo/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/phel-lang/phel-pdo/compare/v0.2.0...v0.3.0
