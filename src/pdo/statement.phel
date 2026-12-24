@@ -176,8 +176,8 @@
 (defn column-meta
   "Returns metadata for a 0-indexed column in the result set as a map, or nil if unavailable"
   [stmt column]
-  (when-let [meta (.getColumnMeta (stmt-handle stmt) column)]
-    (row->map meta)))
+  (when-let [info (.getColumnMeta (stmt-handle stmt) column)]
+    (row->map info)))
 
 (defn- param-key
   "PDO parameter identifier: an integer is a 1-based positional index (kept as-is);

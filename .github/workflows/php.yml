@@ -23,7 +23,7 @@ jobs:
         php-version: ['8.6']
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
     - name: Setup PHP
       uses: shivammathur/setup-php@v2
@@ -36,7 +36,7 @@ jobs:
 
     - name: Cache Composer packages
       id: composer-cache
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: vendor
         key: ${{ runner.os }}-php-${{ matrix.php-version }}-${{ hashFiles('**/composer.lock') }}
@@ -48,6 +48,9 @@ jobs:
 
     - name: Run test suite
       run: composer run-script test
+
+    - name: Check formatting
+      run: composer format:check
 
     # phel lint exits non-zero only on errors; warnings fail the build here too.
     - name: Lint
@@ -78,7 +81,7 @@ jobs:
           --health-retries=10
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
     - name: Setup PHP
       uses: shivammathur/setup-php@v2
@@ -87,7 +90,7 @@ jobs:
         extensions: mbstring, pdo_mysql, pdo_sqlite
 
     - name: Cache Composer packages
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: vendor
         key: ${{ runner.os }}-php-8.6-${{ hashFiles('**/composer.lock') }}
@@ -123,7 +126,7 @@ jobs:
           --health-retries=10
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
     - name: Setup PHP
       uses: shivammathur/setup-php@v2
@@ -132,7 +135,7 @@ jobs:
         extensions: mbstring, pdo_pgsql, pdo_sqlite
 
     - name: Cache Composer packages
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: vendor
         key: ${{ runner.os }}-php-8.6-${{ hashFiles('**/composer.lock') }}
