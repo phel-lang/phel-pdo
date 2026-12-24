@@ -1,11 +1,10 @@
-(ns phel.pdo)
+(ns phel.pdo
+  (:require phel.string :as s))
 
 (defstruct connection [pdo owned state])
 
-;; statement's functions live in src/pdo/statement.phel, but the struct itself is
-;; declared here on purpose. A (load ...)-ed file compiles to its own cache entry
-;; with no PHP `namespace` line, so a defstruct there lands in the global
-;; namespace while call sites reference the qualified name - see #56.
+;; statement's functions live in src/pdo/statement.phel. The struct is declared
+;; here because the functions of this file need it before that file loads.
 (defstruct statement [stmt bindings])
 
 (defn- bad-handle
@@ -142,7 +141,7 @@
     (throw (new \InvalidArgumentException (str "Invalid identifier: " s)))))
 
 (defn- join-csv [xs]
-  (php/implode ", " (phel->php (into [] xs))))
+  (s/join ", " xs))
 
 ;;; ---------------------------------------------------------------------------
 ;;; Statement reuse for the map builders
@@ -294,12 +293,12 @@
                      " - `IN ()` is not valid SQL")))
 
     named-key
-    [(php/implode ", " (phel->php (into [] (for [i :range [0 (count value)]]
-                                             (str ":" named-key "_" i)))))
+    [(s/join ", " (for [i :range [0 (count value)]]
+                    (str ":" named-key "_" i)))
      (into [] (for [i :range [0 (count value)]]
                 [(str named-key "_" i) (get value i)]))]
 
-    [(php/implode ", " (phel->php (into [] (for [_ :in value] "?"))))
+    [(s/join ", " (for [_ :in value] "?"))
      (into [] (for [v :in value] [nil v]))]))
 
 (defn expand-in
@@ -383,7 +382,7 @@
 (defn- assignments
   "`col = :prefixcol` for each column, joined with sep."
   [sep prefix cols]
-  (php/implode sep (phel->php (into [] (for [c :in cols] (str c " = :" prefix c))))))
+  (s/join sep (for [c :in cols] (str c " = :" prefix c))))
 
 (defn- require-non-empty [m what]
   (when (empty? m)

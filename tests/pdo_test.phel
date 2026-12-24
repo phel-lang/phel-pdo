@@ -442,9 +442,9 @@
   (let [id       (atom nil)
         row-name (atom nil)
         stmt     (-> (pdo/prepare *conn* "select id, name from t1 order by id")
-                 (pdo/execute)
-                 (pdo/bind-column 1 id)
-                 (pdo/bind-column 2 row-name))]
+                     (pdo/execute)
+                     (pdo/bind-column 1 id)
+                     (pdo/bind-column 2 row-name))]
     (is (= true (pdo/fetch-bound stmt)))
     (is (= [1 "phel"] [(deref id) (deref row-name)]))
     (is (= true (pdo/fetch-bound stmt)))
@@ -457,8 +457,8 @@
   (seed-t1 *conn*)
   (let [row-name (atom nil)
         stmt     (-> (pdo/prepare *conn* "select id, name from t1")
-                 (pdo/execute)
-                 (pdo/bind-column :name row-name))]
+                     (pdo/execute)
+                     (pdo/bind-column :name row-name))]
     (pdo/fetch-bound stmt)
     (is (= "phel" (deref row-name)))))
 
@@ -489,8 +489,8 @@
   (pdo/exec *conn* "insert into t1 (name) values (null)")
   (let [row-name (atom :unset)
         stmt     (-> (pdo/prepare *conn* "select name from t1")
-                 (pdo/execute)
-                 (pdo/bind-column 1 row-name))]
+                     (pdo/execute)
+                     (pdo/bind-column 1 row-name))]
     (pdo/fetch-bound stmt)
     (is (nil? (deref row-name)))))
 
@@ -1006,9 +1006,9 @@
 (deftest column-meta-returns-map
   (seed-t1 *conn*)
   (let [stmt (pdo/query *conn* "select id, name from t1")
-        meta (pdo/column-meta stmt 1)]
-    (is (= "name" (meta :name)))
-    (is (= "t1" (meta :table)))))
+        info (pdo/column-meta stmt 1)]
+    (is (= "name" (info :name)))
+    (is (= "t1" (info :table)))))
 
 (deftest row-count-on-insert
   (create-t1 *conn*)
