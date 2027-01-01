@@ -4,7 +4,7 @@
 
 - PHP `>=8.6` with the PDO extension and the driver you target (`pdo_sqlite`, `pdo_mysql`, `pdo_pgsql`, …).
 - [Composer](https://getcomposer.org/).
-- [Phel](https://phel-lang.org) `^1.0` (pulled in transitively).
+- [Phel](https://phel-lang.org) `^1.1` (pulled in transitively).
 
 Check your PDO drivers:
 

@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Require phel-lang ^1.1.
+
+### Fixed
+
+- With Phel 1.1, too, `{:as nil}` gives maps and `{:fetch-mode nil}` is `FETCH_ASSOC`.
+
 ## [0.5.0] - 2026-12-22
 
 ### Changed

@@ -102,7 +102,7 @@
   [conn sql & [params options]]
   (if (empty? params)
     (statement
-     (.query (conn-pdo conn) sql (get options :fetch-mode \PDO/FETCH_ASSOC)) {})
+     (.query (conn-pdo conn) sql (or (get options :fetch-mode) \PDO/FETCH_ASSOC)) {})
     (let [stmt (prepare conn sql)]
       (when-let [mode (get options :fetch-mode)]
         (set-fetch-mode stmt mode))
@@ -190,10 +190,10 @@
   (when (empty? row)
     (throw (new \InvalidArgumentException "insert row map must not be empty")))
   (let [tbl  (check-ident (name table))
-        cols (into [] (for [k :in (keys row)] (check-ident (name k))))
+        cols (into [] (for [k (keys row)] (check-ident (name k))))
         sql  (str "INSERT INTO " tbl
                   " (" (join-csv cols) ")"
-                  " VALUES (" (join-csv (for [c :in cols] (str ":" c))) ")")]
+                  " VALUES (" (join-csv (for [c cols] (str ":" c))) ")")]
     (-> (cached-prepare conn sql) (execute row))
     (last-insert-id conn)))
 
@@ -298,8 +298,8 @@
      (into [] (for [i :range [0 (count value)]]
                 [(str named-key "_" i) (get value i)]))]
 
-    [(s/join ", " (for [_ :in value] "?"))
-     (into [] (for [v :in value] [nil v]))]))
+    [(s/join ", " (for [_ value] "?"))
+     (into [] (for [v value] [nil v]))]))
 
 (defn expand-in
   "Expands list-valued params into matching placeholder runs and returns
@@ -327,8 +327,8 @@
                         (str "expand-in: SQL has " seen " placeholder(s) but "
                              expected " param(s) were given"))))
           [out (if named?
-                 (into {} (for [[k v] :in used] [(keyword k) v]))
-                 (into [] (for [[_ v] :in used] v)))])
+                 (into {} (for [[k v] used] [(keyword k) v]))
+                 (into [] (for [[_ v] used] v)))])
         (let [c (char-at sql i)
               n (char-at sql (inc i))]
           (cond
@@ -372,7 +372,7 @@
 (defn- ident-names
   "Checked identifier names for a map's keys, in insertion order."
   [m]
-  (into [] (for [k :in (keys m)] (check-ident (name k)))))
+  (into [] (for [k (keys m)] (check-ident (name k)))))
 
 (defn- prefix-keys
   "Re-keys a map so its placeholders cannot collide with another clause's."
@@ -382,7 +382,7 @@
 (defn- assignments
   "`col = :prefixcol` for each column, joined with sep."
   [sep prefix cols]
-  (s/join sep (for [c :in cols] (str c " = :" prefix c))))
+  (s/join sep (for [c cols] (str c " = :" prefix c))))
 
 (defn- require-non-empty [m what]
   (when (empty? m)
@@ -430,18 +430,18 @@
   (let [rows (into [] batch)]
     (require-non-empty rows "insert-many rows")
     (let [ks      (into [] (keys (first rows)))
-          cols    (into [] (for [k :in ks] (check-ident (name k))))
-          key-set (fn [m] (sort (into [] (for [k :in (keys m)] (name k)))))
+          cols    (into [] (for [k ks] (check-ident (name k))))
+          key-set (fn [m] (sort (into [] (for [k (keys m)] (name k)))))
           shape   (key-set (first rows))]
-      (dofor [r :in rows]
+      (dofor [r rows]
         (when-not (= shape (key-set r))
           (throw (new \InvalidArgumentException
                       "insert-many rows must all have the same keys"))))
-      (let [holes  (str "(" (join-csv (for [_ :in cols] "?")) ")")
+      (let [holes  (str "(" (join-csv (for [_ cols] "?")) ")")
             sql    (str "INSERT INTO " (check-ident (name table))
                         " (" (join-csv cols) ")"
-                        " VALUES " (join-csv (for [_ :in rows] holes)))
-            params (into [] (mapcat (fn [r] (for [k :in ks] (get r k))) rows))]
+                        " VALUES " (join-csv (for [_ rows] holes)))
+            params (into [] (mapcat (fn [r] (for [k ks] (get r k))) rows))]
         (-> (cached-prepare conn sql) (execute params) (row-count))))))
 
 (defn ^string error-code

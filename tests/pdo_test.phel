@@ -83,7 +83,7 @@
     ;; sqlite ::memory: is fresh per connection; a real server is not, so clear
     ;; anything a previous deftest left behind.
     (when-not (sqlite? *conn*)
-      (dofor [tbl :in ["t1" "t2" "t3" "big"]] (drop-table *conn* tbl)))
+      (dofor [tbl ["t1" "t2" "t3" "big"]] (drop-table *conn* tbl)))
     (t)))
 
 (use-fixtures :each db-fixture)
@@ -576,7 +576,7 @@
 
 (deftest expand-in-round-trips-through-query
   (create-t1 *conn*)
-  (dofor [n :in ["a" "b" "c" "d"]] (insert-name *conn* n))
+  (dofor [n ["a" "b" "c" "d"]] (insert-name *conn* n))
   (let [[sql params] (pdo/expand-in "select name from t1 where id in (?) order by id" [[1 3]])]
     (is (= [{:name "a"} {:name "c"}] (pdo/select *conn* sql params))))
   (let [[sql params] (pdo/expand-in "select name from t1 where id in (:ids) order by id" {:ids [2 4]})]
@@ -792,7 +792,7 @@
 (deftest one-shot-reads-bind-params-safely
   (create-t1 *conn*)
   (insert-name *conn* "phel")
-  (dofor [f :in [pdo/select pdo/select-one pdo/select-value]]
+  (dofor [f [pdo/select pdo/select-one pdo/select-value]]
     (f *conn* "select * from t1 where name = ?" ["'; drop table t1; --"]))
   (is (= 1 (pdo/select-value *conn* "select count(*) from t1")) "t1 must still exist"))
 
@@ -872,6 +872,24 @@
   (pdo/exec *conn* "insert into t1 (name) values (null)")
   (is (= {:cols [:id :name] :rows [[1 nil]]}
          (pdo/fetch-all (pdo/query *conn* "select id, name from t1") {:as :rows}))))
+
+(deftest fetch-all-takes-a-nil-shape-as-maps
+  (seed-t1 *conn*)
+  (is (= [{:id 1 :name "phel"}]
+         (pdo/fetch-all (pdo/query *conn* "select id, name from t1") {:as nil}))))
+
+(deftest query-takes-a-nil-fetch-mode-as-the-default
+  (seed-t1 *conn*)
+  (let [stmt (pdo/query *conn* "select id from t1" nil {:fetch-mode nil})]
+    (is (= ["id"] (php->phel (php/array_keys (.fetch (stmt :stmt))))))))
+
+(deftest update-and-delete-take-php-arrays
+  (create-t1 *conn*)
+  (insert-name *conn* "a")
+  (insert-name *conn* "b")
+  (is (= 1 (pdo/update *conn* :t1 (php-associative-array "name" "z") {:id 2})))
+  (is (= 1 (pdo/delete *conn* :t1 (php-associative-array "id" 1))))
+  (is (= [{:id 2 :name "z"}] (pdo/select *conn* "select * from t1"))))
 
 (deftest fetch-all-rejects-unknown-shape
   (seed-t1 *conn*)
