@@ -78,7 +78,7 @@
     (let [maps (into [] (map row->map (fetch-assoc-rows stmt)))
           cols (if (empty? maps) [] (into [] (keys (first maps))))]
       {:cols cols
-       :rows (into [] (for [m :in maps] (into [] (for [c :in cols] (get m c)))))})))
+       :rows (into [] (for [m maps] (into [] (for [c cols] (get m c)))))})))
 
 (defn fetch-all
   "Fetches the remaining rows from a result set. The :as option picks the shape:
@@ -86,7 +86,7 @@
   {:cols [...] :rows [[...]]} for column-oriented work - exports, aggregates,
   anything that does not want a map built per row"
   [stmt & [options]]
-  (let [as (get options :as :maps)
+  (let [as (if (nil? (get options :as)) :maps (get options :as))
         ks (column-keywords stmt)]
     (case as
       :maps (rows-as-maps stmt ks)
@@ -130,7 +130,7 @@
   [stmt & [params]]
   (when-not (empty? params)
     (if (map? params)
-      (dofor [[k v] :pairs params] (bind-value stmt k v))
+      (dofor [[k v] params] (bind-value stmt k v))
       (dofor [[i v] :pairs params] (bind-value stmt (inc i) v))))
   (.execute (stmt-handle stmt))
   stmt)
@@ -271,6 +271,6 @@
     (if (php/=== row false)
       false
       (let [values (php->phel row)]
-        (dofor [[column target] :pairs bindings]
+        (dofor [[column target] bindings]
           (reset! target (get values (bound-index ks column))))
         true))))
