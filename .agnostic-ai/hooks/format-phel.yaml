@@ -1,0 +1,6 @@
+name: format-phel
+description: Format Phel files after an edit.
+on: after-tool
+match: edit
+command: 'f="$CLAUDE_PROJECT_DIR/.agnostic-ai/scripts/format-phel.sh"; [ -x "$f" ] || exit 0; exec "$f"'
+timeout: 30

@@ -1,0 +1,6 @@
+name: protect-files
+description: Block edits to the release script, the GitHub config and the lock file.
+on: before-tool
+match: edit
+command: 'f="$CLAUDE_PROJECT_DIR/.agnostic-ai/scripts/protect-files.sh"; [ -x "$f" ] || exit 0; exec "$f"'
+timeout: 5

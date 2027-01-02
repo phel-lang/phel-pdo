@@ -24,7 +24,7 @@ vendor/bin/phel format src tests
 
 ## Adding a wrapper
 
-There's a step-by-step skill at `.claude/skills/new-wrapper/SKILL.md`. The short version:
+There's a step-by-step skill at `.agnostic-ai/skills/new-wrapper/SKILL.md`. The short version:
 
 1. **Pick the file.** Connection-side method → `src/pdo.phel`. Statement-side → `src/pdo/statement.phel`.
 2. **Write the `defn` next to its peers.** Match the existing API conventions (see [architecture](architecture.md#conventions)):
@@ -46,8 +46,7 @@ composer test
 vendor/bin/phel test tests/pdo_test.phel
 ```
 
-> [!NOTE]
-> The Phel test runner has no `--filter`. To narrow execution, edit the file or copy the test you care about into a scratch file.
+Run one test by name with `vendor/bin/phel test --filter=<name>`.
 
 ### Running against MySQL and PostgreSQL
 
@@ -155,16 +154,14 @@ Maintainers only:
 Please don't open PRs for any of these - they were explicitly removed or never added:
 
 - PHPUnit, rector, cs-fixer, phpstan. This project is Phel-only by design.
-- A `phel-config.php` (not needed since Phel 0.37; library autoload is via `composer.json`).
 - A `Dockerfile` / `compose.yaml`. Library installs via composer; dev needs no Docker.
 - A query builder. Use [phel-sql](https://github.com/phel-lang/phel-sql).
 
 ## Project rules
 
-The `.claude/rules/` directory has the canonical, agent-readable versions of these conventions:
+Instructions for AI coding tools live in `.agnostic-ai/` and are managed with [agnostic-ai](https://agnostic-ai.org/). The rules there hold these conventions in short form:
 
-- `.claude/rules/api-design.md` - public surface rules.
-- `.claude/rules/testing.md` - fixture and test conventions.
-- `.claude/rules/phel.md` - Phel idioms and naming.
+- `.agnostic-ai/rules/api-design.md`: the public API.
+- `.agnostic-ai/rules/phel.md`: Phel style and tests.
 
-If you change a convention here, update the matching rules file too.
+If you change a convention here, change its rule too, then run `agnostic-ai sync` and commit the result. CI fails when `CLAUDE.md`, `AGENTS.md` or `.claude/rules/` do not match.
